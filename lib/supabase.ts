@@ -60,6 +60,9 @@ export interface Cliente {
   last_followup: string | null
   produto_interesse: string | null
   followup_status: string
+  agendado: boolean
+  agendamento_data: string | null
+  professional_name: string | null
 }
 
 const TABLE_NAME = process.env.NEXT_PUBLIC_TABLE_NAME!;
@@ -82,6 +85,18 @@ export async function updateClienteStatus(id: number, trava: boolean): Promise<b
 
   if (error) {
     console.error("Erro ao atualizar status do cliente:", error)
+    return false
+  }
+
+  return true
+}
+
+export async function updateClienteField(id: number, fields: Partial<Pick<Cliente, 'agendado' | 'agendamento_data' | 'professional_name'>>): Promise<boolean> {
+  const supabase = createClient()
+  const { error } = await supabase.from(TABLE_NAME).update(fields).eq("id", id)
+
+  if (error) {
+    console.error("Erro ao atualizar cliente:", error)
     return false
   }
 
